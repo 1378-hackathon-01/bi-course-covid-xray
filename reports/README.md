@@ -12,6 +12,8 @@
 | `БИИ_PR2.docx` | Russian | Editable copy of the PR2 report (13 pages, 11 tables, 2 embedded figures). |
 | `БИИ_PR3.pdf` | Russian | Standalone report for practical work 3 (adversarial robustness, §4): threat model, white-box FGSM and PGD-10 on the ε grid, ASR over clean-correct objects, Robust Accuracy, Validity Rate, L₂/L∞, R-AUC_ε, multi-seed PGD, APGD-CE sanity check, limitations. No formulas. |
 | `БИИ_PR3.docx` | Russian | Editable copy of the PR3 report (14 pages, 13 content tables, 2 embedded figures). |
+| `БИИ_PR4.pdf` | Russian | Standalone report for practical work 4 (privacy: membership inference, §5): image-level privacy unit with its limitation, balanced class-stratified member/non-member samples, loss-threshold attack with τ fixed on attack-validation, ROC-AUC with percentile/BCa intervals, Attack Accuracy with Wilson interval and attack confusion matrix, TPR@FPR = 1 % and 0.1 %, Generalization Gap, bibliography and limitations. No formulas. |
+| `БИИ_PR4.docx` | Russian | Editable copy of the PR4 report (12 pages, 11 content tables, 1 embedded figure). |
 
 ## Notes
 
@@ -19,10 +21,9 @@
   version (`БИИ_preliminary`) and the simplified version (`БИИ_preliminary_simple`) that
   contains only the stage requirements without formulas. Both describe the same model,
   dataset and numbers.
-- `БИИ_PR1`, `БИИ_PR2` and `БИИ_PR3` are separate, standalone deliverables for practical
-  works 1–3; they are not sections of the cumulative report. The PR4 report will be added
-  later as a separate document, and the consolidated report in `final_report/` follows
-  after PR4.
+- `БИИ_PR1`, `БИИ_PR2`, `БИИ_PR3` and `БИИ_PR4` are separate, standalone deliverables for
+  practical works 1–4; they are not sections of the cumulative report. The consolidated
+  report in `final_report/` follows after PR4.
 - The cumulative report is updated in place when a new practical work is finished.
 - Reports are written in Russian (the course language); the repository documentation and
   code are in English.
@@ -36,5 +37,10 @@
   robust-accuracy curves (Рис. 2 in §8); the source PNGs are stored in `figures/pr3/`.
 - Table 12 of the PR3 report marks the attack with the higher R-AUC_ε (FGSM) with a ★; the
   star is a ranking of the measured curves and not a claim of practical robustness.
+- `БИИ_PR4` embeds the two-panel MIA figure (Рис. 1 in §8): the score distribution for
+  members and non-members with τ\*, and the ROC curve of the loss attack; the source PNG is
+  stored in `figures/pr4/`. Colour coding follows the measured intervals (confusion matrix:
+  green TP/TN, red FN, orange FP; ROC-AUC: green when the interval includes 0.5, yellow when
+  it lies entirely above 0.5 with AUC < 0.6), so the green cells are not a verdict.
 - The instructor's name (Новикова Е.С.), group 1378 and the three authors are stated on
   the title page.

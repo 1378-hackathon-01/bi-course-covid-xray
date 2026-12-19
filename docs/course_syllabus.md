@@ -27,9 +27,9 @@ A consolidated final report (§6) closes the cycle.
 This repository contains the **preliminary stage** (seven foundation steps of §1:
 task and context, dataset, modalities, splits, architecture and baseline training, primary
 metric, full fixation of experimental parameters), **Practical Work №1** (§2),
-**Practical Work №2** (§3) and **Practical Work №3** (§4).
-Practical work 4 and the final report are represented by placeholder folders with
-their planned scope; they will be added without restructuring the repository.
+**Practical Work №2** (§3), **Practical Work №3** (§4) and **Practical Work №4** (§5).
+The final consolidated report is represented by a placeholder folder with its planned
+scope; it will be added without restructuring the repository.
 
 ## Why the baseline is frozen
 

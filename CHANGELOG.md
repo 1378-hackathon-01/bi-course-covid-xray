@@ -8,8 +8,34 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), adheres to
 
 ### Planned
 
-- PR4: Privacy — Membership Inference Attack (ROC-AUC, TPR@FPR, generalization gap).
 - Final consolidated report.
+
+## [1.3.0] — 2026-12-20
+
+### Added
+
+- **PR4 — Privacy: Membership Inference Attack** (methodology §5), complete:
+  - Standalone report `reports/БИИ_PR4.docx` / `reports/БИИ_PR4.pdf` (Russian, 12 pages,
+    11 content tables, 1 figure, no formulas): privacy unit, balanced member/non-member
+    sampling, loss-threshold attack with τ fixed on attack-validation, ROC-AUC with
+    stratified percentile/BCa intervals, Attack Accuracy with Wilson interval and attack
+    confusion matrix, TPR@FPR = 1 % and 0.1 %, Generalization Gap, limitations.
+  - Config `configs/pr4_config.yaml` (repo-path adaptation of the PR4 bundle config).
+  - Results `results/pr4/`: `metrics_pr4.json`, `pr4_scores.npz`, `pr4_attack_table.csv`,
+    `pr4_summary_table.tsv`, `pr4_roc_curve.csv` and `checksums.sha256`.
+  - Figure `figures/pr4/pr4_mia_attack.png` (score histogram + ROC curve).
+  - Notebook `notebooks/04_privacy_mia.ipynb` (executed, 5 cells).
+  - Program `scripts/reproduce_pr4.py`: model-free verification of τ, ROC-AUC, its
+    stratified percentile interval, Attack Accuracy, Wilson interval, attack confusion
+    matrix, Balanced Accuracy, TPR@FPR, Generalization Gap and the CSV table.
+  - Documentation updated (`README.md`, `README.ru.md`, `docs/`, folder READMEs);
+    `PR4/README.md` rewritten from placeholder to a completed-work description.
+  - Key results: ROC-AUC = 0.5561 [0.5060; 0.6072], BCa [0.5017; 0.6044];
+    Attack Accuracy = 0.5460 [0.5022; 0.5891] with TP/FN/FP/TN = 177/73/154/96;
+    TPR@FPR = 1 % and 0.1 % both 0.0000; Generalization Gap = 0.0280.
+  - Interpretation is conditional: the ROC-AUC interval lies entirely above 0.5, which
+    indicates a weak but statistically distinguishable image-level membership signal under
+    this protocol; the result does not cover patient-level privacy or stronger attacks.
 
 ## [1.2.0] — 2026-11-27
 

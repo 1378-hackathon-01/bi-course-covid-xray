@@ -1,0 +1,21 @@
+metric	value
+privacy_unit	image-level (patient IDs отсутствуют в метаданных)
+members_calibration	250
+nonmembers_calibration	250
+members_evaluation	250
+nonmembers_evaluation	250
+primary_attack	loss
+roc_auc	0.556136
+roc_auc_ci_low	0.506015
+roc_auc_ci_high	0.607162
+roc_auc_bca_low	0.501723
+roc_auc_bca_high	0.604380
+attack_accuracy	0.546000
+attack_accuracy_wilson_low	0.502174
+attack_accuracy_wilson_high	0.589124
+tpr_at_fpr_1pct	0.000000
+tpr_at_fpr_01pct	0.000000
+acc_members	1.000000
+acc_nonmembers	0.972000
+generalization_gap	0.028000
+auc_recomputed_from_npz	0.556136

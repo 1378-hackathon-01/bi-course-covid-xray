@@ -1,0 +1,103 @@
+# Конфигурация ПР4 — приватность: Membership Inference Attack (MIA).
+# Общие параметры (seed, модель, сплиты) наследуются из configs/preliminary_config.yaml;
+# машиночитаемые результаты — в results/pr4/metrics_pr4.json.
+# Пути приведены к структуре репозитория; исходная версия — config_pr4.yaml пакета ПР4.
+pr4:
+  reference:
+    preliminary: configs/preliminary_config.yaml
+    canonical: results/pr4/metrics_pr4.json
+    bundle: PR4_SUBMISSION_V2/config_pr4.yaml (исходный пакет, вне репозитория)
+  random_seed: 42
+  model:
+    architecture: ResNet18 (torchvision)
+    head: Sequential(Dropout(0.5), Linear(512, 2))
+    checkpoint: models/baseline_model.pt
+    checkpoint_sha256: 0ba793cb43d0f058af66673a1026e6eef4bd898d98cae05eaf6694cb20b504f0
+    checkpoint_bytes: 44789835
+    frozen: true
+    retrained: false
+    device: cuda
+    eval_transform: Resize(224,224) -> ToTensor -> Normalize(ImageNet mean/std)
+  data:
+    train_n: 5760
+    test_n: 720
+    member_pool: train split (модель видела эти снимки)
+    nonmember_pool: test split (не участвовал в обучении)
+    calibration: 250 members + 250 non-members
+    evaluation: 250 members + 250 non-members
+    class_balance: 125 COVID + 125 Normal в каждой группе и каждой половине
+    sampling: стратифицированно по классам, rng = default_rng(42)
+    split_seed: 42
+    split_indices: results/preliminary/split_indices.json
+  privacy_unit:
+    value: image-level
+    justification: в метаданных набора отсутствуют идентификаторы пациентов; доступны
+      только имя файла, размер и URL, поэтому patient-level membership строго не определяется
+    limitation: несколько снимков одного пациента могут попадать в разные группы;
+      это может как завышать, так и размывать оценку при переходе к patient-level
+  sampling:
+    calibration_members: 250
+    calibration_nonmembers: 250
+    evaluation_members: 250
+    evaluation_nonmembers: 250
+    class_balance: 125 COVID + 125 Normal на группу
+    seed: 42
+  attack:
+    type: loss-threshold (black-box по выходам модели)
+    scores:
+      loss: score = -CE(x, y); выше score => вероятнее membership
+      confidence: score = max softmax; выше score => вероятнее membership
+      entropy: score = -H(p); выше score => вероятнее membership
+    threshold: tau выбирается на калибровочной половине по balanced accuracy; итоговая
+      оценка — на независимой eval-половине
+    tau: -3.222723674116423e-05
+    tau_loss_equivalent: 0.00003222723674116423
+    tau_candidates: 501 квантиль объединённой калибровочной выборки
+    shadow_models: false
+    art_mia: false
+  bootstrap:
+    B: 2000
+    confidence: 0.95
+    seed: 42
+    ROC_AUC: стратифицированный percentile + BCa
+    TPR_at_FPR: стратифицированный bootstrap с пересчётом ROC
+    attack_accuracy: Wilson
+    balanced_accuracy: bootstrap
+  results:
+    loss:
+      ROC_AUC: 0.556136 [0.5060154; 0.6071618]; BCa [0.5017229745546352; 0.6043800669431377]
+      AttackAcc: 0.546 [0.502174287351395; 0.5891242733261424]
+      confusion: TP 177 / FN 73 / FP 154 / TN 96 (N = 500)
+      BalancedAccuracy: 0.546 [0.506; 0.588]
+      TPR@FPR1%: 0.000 [0.000; 0.000]
+      TPR@FPR0.1%: 0.000 [0.000; 0.000]
+    confidence:
+      ROC_AUC: 0.555912 [0.5058114; 0.6069874]; BCa [0.5013890504966271; 0.6042322609177235]
+      AttackAcc: 0.546 [0.502174287351395; 0.5891242733261424]
+      TPR@FPR1%: 0.000 [0.000; 0.000]
+    entropy:
+      ROC_AUC: 0.553624 [0.5007896; 0.6051228]; BCa [0.497586966905742; 0.6020701840289447]
+      AttackAcc: 0.546 [0.502174287351395; 0.5891242733261424]
+      TPR@FPR1%: 0.004 [0.000; 0.044]
+    generalization_gap:
+      acc_members: 1.000 [0.9848667005045553; 1.000]
+      acc_nonmembers: 0.972 [0.9433422238771394; 0.9863719413991607]
+      gap: 0.028000000000000025
+    mean_loss: members 0.001419597421772778; non-members 0.06428263336420059
+    mean_confidence: members 0.998606264591217; non-members 0.9879915714263916
+  artifacts:
+    report: reports/БИИ_PR4.pdf (DOCX editable copy alongside)
+    notebook: notebooks/04_privacy_mia.ipynb
+    figures: [figures/pr4/pr4_mia_attack.png]
+    tables: [results/pr4/pr4_attack_table.csv, results/pr4/pr4_summary_table.tsv, results/pr4/pr4_roc_curve.csv]
+    supplements: [results/pr4/metrics_pr4.json, results/pr4/pr4_scores.npz]
+    verifier: scripts/reproduce_pr4.py
+  deviations:
+    privacy_unit: image-level вместо patient-level из-за отсутствия patient IDs
+    deep_attacks: shadow-model MIA, LiRA и ART MembershipInferenceBlackBox не реализованы
+    sample_size: по 250 объектов в каждой группе; TPR@FPR 0.1% имеет низкое разрешение
+    threshold: один калибровочный split; перекрёстная проверка порога не выполнялась
+    classes: AUC не стратифицирован по классам; общая выборка сбалансирована 125/125
+    duplicates: 7 точных и 64 близких пары train-test из ПР1 могут влиять на оценку
+    defense: защитные механизмы приватности не применялись
+    latency: 14.70 ± 0.81 мс/снимок перенесены из ПР1; это не повторный замер ПР4

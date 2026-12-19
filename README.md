@@ -7,9 +7,9 @@ studied through the practical cycle of the course
 
 This repository contains the **completed preliminary stage** (methodology §1),
 **Practical Work №1 — Data Quality Investigation** (methodology §2),
-**Practical Work №2 — Corruption Robustness** (methodology §3) and
-**Practical Work №3 — Adversarial Robustness** (methodology §4). Practical work
-PR4 is represented by a placeholder and will be added without restructuring.
+**Practical Work №2 — Corruption Robustness** (methodology §3),
+**Practical Work №3 — Adversarial Robustness** (methodology §4) and
+**Practical Work №4 — Privacy: Membership Inference** (methodology §5).
 
 ---
 
@@ -53,11 +53,16 @@ attributable to the studied effect rather than to retraining.
    FGSM and PGD-10 on the ε grid {1, 2, 4, 8, 16}/255, ASR computed over clean-correct
    objects, Robust Accuracy, Validity Rate, L₂/L∞ magnitudes, R-AUC_ε, a multi-seed
    check and an independent APGD-CE sanity check.
+5. **PR4 (§5)** — privacy leakage via a membership inference attack: image-level privacy
+   unit (patient identifiers absent, G-2), balanced and class-stratified member/non-member
+   samples (250 + 250 for τ tuning, 250 + 250 for evaluation), a loss-threshold attack with
+   τ fixed on a separate validation half, ROC-AUC with stratified bootstrap and BCa
+   intervals, Attack Accuracy with a Wilson interval and confusion matrix, TPR@FPR = 1 %
+   and 0.1 %, and the Generalization Gap.
 
-**What is not included (yet):** PR4 results and the final consolidated report.
-Their folders exist as placeholders so that future work does not require renaming or
-moving any file. The dataset itself, the course PDFs and the original demo application
-are **not** redistributed here.
+**What is not included (yet):** the final consolidated report. Its folder exists as a
+placeholder so that future work does not require renaming or moving any file. The dataset
+itself, the course PDFs and the original demo application are **not** redistributed here.
 
 ## 4. Repository structure
 
@@ -82,21 +87,23 @@ BI-COURSE-REPO/
 │   ├── models/                     # ResNet-18 architecture + frozen loader
 │   └── utils/                      # seed, metrics (Wilson/bootstrap), I/O helpers
 ├── notebooks/                      # 00_train_baseline.ipynb, 01_data_quality.ipynb,
-│                                   # 02_corruption_robustness.ipynb, 03_adversarial_robustness.ipynb
+│                                   # 02_corruption_robustness.ipynb, 03_adversarial_robustness.ipynb,
+│                                   # 04_privacy_mia.ipynb
 ├── configs/                        # preliminary_config.yaml, pr1_config.yaml, pr2_config.yaml,
-│                                   # pr3_config.yaml
+│                                   # pr3_config.yaml, pr4_config.yaml
 ├── results/
 │   ├── preliminary/                # metrics.json, training_history.json, split_indices.json, latency
 │   ├── pr1/                        # metrics_pr1.json, quality_profile.csv, label_inspection.csv, ...
 │   ├── pr2/                        # metrics_pr2.json, summary_table.tsv, rauc.csv, correctness.pkl
-│   └── pr3/                        # metrics_pr3.json, attack table, R-AUC, validity, masks
-├── reports/                        # БИИ_preliminary (+ simple), БИИ_PR1, БИИ_PR2 and БИИ_PR3 (pdf|docx)
-├── figures/                        # preliminary/ (empty), pr1/, pr2/ and pr3/ (300-dpi PNGs)
-├── scripts/                        # reproduce_preliminary.py, reproduce_pr1/2/3.py, latency tool
+│   ├── pr3/                        # metrics_pr3.json, attack table, R-AUC, validity, masks
+│   └── pr4/                        # metrics_pr4.json, scores, attack table, ROC curve, summary
+├── reports/                        # БИИ_preliminary (+ simple), БИИ_PR1, БИИ_PR2, БИИ_PR3 and БИИ_PR4 (pdf|docx)
+├── figures/                        # preliminary/ (empty), pr1/, pr2/, pr3/ and pr4/ (300-dpi PNGs)
+├── scripts/                        # reproduce_preliminary.py, reproduce_pr1/2/3/4.py, latency tool
 ├── tests/                          # pytest smoke tests (data, model, metrics)
 ├── PR2/                            # PR2 description (complete)
 ├── PR3/                            # PR3 description (complete)
-├── PR4/                            # placeholder: Privacy / MIA (TODO)
+├── PR4/                            # PR4 description (complete)
 └── final_report/                   # placeholder: consolidated report (TODO after PR4)
 ```
 
@@ -164,6 +171,27 @@ independent APGD-CE check (20 images, ε = 8/255) gives FR = 1.000 [0.839; 1.000
 RA = 0.000 [0.000; 0.161] — no sign of gradient masking. All 2000 generated adversarial
 examples are valid (Validity Rate = 1.000; maximum L∞ = 0.06275).
 
+**PR4 (privacy, membership inference).** The same frozen model; members from train,
+non-members from test; 250 + 250 objects for τ tuning and 250 + 250 for evaluation,
+125 COVID / 125 Normal in every group:
+
+| Metric (loss attack) | Value | 95% CI |
+|---|---|---|
+| ROC-AUC | 0.5561 | [0.5060; 0.6072]; BCa [0.5017; 0.6044] |
+| Attack Accuracy | 0.5460 (273/500) | [0.5022; 0.5891] (Wilson) |
+| TPR@FPR = 1 % / 0.1 % | 0.0000 / 0.0000 | [0.0000; 0.0000] / [0.0000; 0.0000] |
+| Generalization Gap | 0.0280 | — |
+
+The attack confusion matrix is TP = 177, FN = 73, FP = 154, TN = 96. The ROC-AUC
+interval lies entirely above 0.5, so a weak but statistically distinguishable membership
+signal is observed; the point estimate is only slightly above chance. At FPR = 1 % and
+0.1 % no members are detected, and the 0.1 % estimate is below the FPR grid resolution
+(1/250 = 0.4 %). τ\* = −0.0000322272 on the `score = -loss` scale. The confidence and
+entropy variants give ROC-AUC 0.5559 [0.5058; 0.6070] and 0.5536 [0.5008; 0.6051].
+Image-level membership is a documented limitation: patient identifiers are absent, so
+intra-patient leakage may inflate the signal; the 7 + 64 train↔test pairs from PR1 are an
+additional confounder for FP and for the measured effect.
+
 **What these results mean.** The dataset is balanced and representative (no distribution
 shift, negligible label noise), which makes Accuracy a valid primary metric and justifies
 measuring robustness curves on this test set. Within the fixed white-box threat model,
@@ -174,7 +202,12 @@ safety or about other threat models. At the same time, 3.64% pixel-confirmed nea
 duplicates and 7 + 64 train↔test pairs constitute a real file-level leakage: some test
 images have near-identical twins in the training set. This property is documented and
 carried into the interpretation of PR2–PR4 (it may slightly inflate robustness and
-membership-inference signals); it is **not** claimed to be solved here.
+membership-inference signals); it is **not** claimed to be solved here. PR4 adds a
+complementary privacy result: the measured membership signal is weak (ROC-AUC 0.5561
+[0.5060; 0.6072]) and the attack does not detect members at FPR = 1 % or 0.1 %, but the
+interval excludes 0.5. This conclusion is limited to image-level membership, the
+loss-threshold attack and the fixed 250/250 samples; it does not cover patient-level
+privacy or stronger attacks.
 
 ## 6. Quickstart
 
@@ -190,6 +223,7 @@ python scripts/reproduce_preliminary.py   # reproduces M(0) = 0.9833
 python scripts/reproduce_pr1.py           # reproduces PR1 core metrics
 python scripts/reproduce_pr2.py           # reproduces PR2 R(s), ΔM and R-AUC (no model needed)
 python scripts/reproduce_pr3.py           # reproduces PR3 FR/RA, Wilson CIs and R-AUC_ε (no model needed)
+python scripts/reproduce_pr4.py           # reproduces PR4 AUC, Attack Accuracy, TPR@FPR and gap (no model needed)
 ```
 
 Requirements: Python 3.13, Git LFS, ~50 MB of disk for the checkpoint (plus the dataset).
@@ -201,8 +235,8 @@ All reported numbers were obtained on CPU/GPU as documented; inference also work
 See [`docs/reproduction_guide.md`](docs/reproduction_guide.md) for the full step-by-step
 procedure: prerequisites, LFS clone, dataset acquisition, checkpoint SHA-256 verification,
 reproduction of the baseline metric, of the PR1 analysis, of the PR2 robustness
-metrics and of the PR3 adversarial-robustness metrics, and verification against the
-stored `results/` artifacts. A condensed version:
+metrics, of the PR3 adversarial-robustness metrics and of the PR4 privacy metrics, and
+verification against the stored `results/` artifacts. A condensed version:
 
 1. Install dependencies from `requirements.txt`.
 2. Download the dataset and build `data/raw/{COVID,Normal}` (3600 images per class).
@@ -215,6 +249,9 @@ stored `results/` artifacts. A condensed version:
 7. Run `scripts/reproduce_pr3.py` and compare with `results/pr3/`; the attack pipeline,
    bootstrap bands and figures are reproduced by
    `notebooks/03_adversarial_robustness.ipynb` (needs the checkpoint, the dataset and a GPU).
+8. Run `scripts/reproduce_pr4.py` and compare with `results/pr4/`; the scoring, τ tuning,
+   bootstrap and figure are reproduced by `notebooks/04_privacy_mia.ipynb` (needs the
+   checkpoint and the dataset).
 
 ## 8. Datasets
 
@@ -241,7 +278,7 @@ address after publishing.
 ## 11. Changelog
 
 Version history follows *Keep a Changelog* — see [`CHANGELOG.md`](CHANGELOG.md).
-Current version: **1.2.0** (preliminary stage + PR1 + PR2 + PR3).
+Current version: **1.3.0** (preliminary stage + PR1 + PR2 + PR3 + PR4).
 
 ## 12. Roadmap
 
@@ -251,8 +288,8 @@ Current version: **1.2.0** (preliminary stage + PR1 + PR2 + PR3).
 | PR1 | Data quality investigation (§2) | **done** |
 | PR2 | Robustness to natural corruptions (noise, blur, JPEG), R(s), R-AUC | **done** — `PR2/` |
 | PR3 | Adversarial robustness (white-box FGSM/PGD + sanity attack), ASR, R-AUC_ε | **done** — `PR3/` |
-| PR4 | Privacy: Membership Inference Attack (ROC-AUC, TPR@FPR, gap) | planned — `PR4/` |
+| PR4 | Privacy: Membership Inference Attack (ROC-AUC, TPR@FPR, gap) | **done** — `PR4/` |
 | Final | Consolidated report across PR1–PR4 | planned — `final_report/` |
 
-Planned work reuses the same frozen checkpoint, the same splits and the same primary
-metric, so all future results will be directly comparable with the numbers above.
+Completed work reuses the same frozen checkpoint, the same splits and the same primary
+metric, so all results are directly comparable across stages.

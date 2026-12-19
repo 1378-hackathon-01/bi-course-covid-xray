@@ -45,6 +45,17 @@
 | `pr3_masks_fgsm.pkl` | Per-object FGSM correctness masks (intermediate notebook cache). |
 | `checksums.sha256` | Checksums of the PR3 artifacts and inherited files. |
 
+## `pr4/`
+
+| File | Contents |
+|---|---|
+| `metrics_pr4.json` | Machine-readable PR4 results: protocol and sample sizes, τ and calibration accuracy, three attack rows (loss, confidence, entropy) with ROC-AUC, percentile/BCa intervals, Attack Accuracy, Wilson bounds, confusion counts, TPR@FPR, mean scores; the primary loss attack and the Generalization Gap. |
+| `pr4_scores.npz` | Per-object calibration losses and evaluation losses, confidence and correctness for members and non-members — the input of `scripts/reproduce_pr4.py`. |
+| `pr4_attack_table.csv` | The three-row attack table behind §7 of the report: τ, ROC-AUC with percentile/BCa intervals, Attack Accuracy with Wilson bounds, TP/FN/FP/TN, Balanced Accuracy, TPR@FPR = 1 %/0.1 % and mean scores. |
+| `pr4_summary_table.tsv` | Compact summary: privacy unit, sample sizes, primary attack, main intervals and generalization gap. |
+| `pr4_roc_curve.csv` | FPR/TPR points of the primary loss attack behind Figure 1. |
+| `checksums.sha256` | Checksums of the PR4 artifacts and inherited files. |
+
 ## Provenance
 
 All numbers were produced by the executed notebooks in `notebooks/` and are consistent with
@@ -64,3 +75,12 @@ percentile bootstrap intervals for R-AUC_ε and the figures are reproduced by
 `notebooks/03_adversarial_robustness.ipynb`. `metrics_pr3.json` likewise keeps the
 submission-relative strings of the PR3 bundle; the repository-local equivalents are listed
 in `configs/pr3_config.yaml`.
+
+The PR4 point estimates (τ, ROC-AUC, Attack Accuracy, confusion counts, TPR@FPR,
+Balanced Accuracy and the generalization gap), the stratified percentile interval for
+ROC-AUC and the ROC-rebuilding intervals for TPR@FPR are re-derived exactly from
+`pr4/pr4_scores.npz` by `scripts/reproduce_pr4.py`, which reports `RESULT: PASS`; the
+BCa interval and the figure are reproduced by `notebooks/04_privacy_mia.ipynb`.
+`metrics_pr4.json` is the current `results/pr4_mia.json` from the PR4 run; the original
+bundle also contains submission-relative paths, and the repository-local equivalents are
+listed in `configs/pr4_config.yaml`.

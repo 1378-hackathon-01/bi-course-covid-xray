@@ -22,7 +22,7 @@ jobs:
       - name: Install test dependencies (CPU torch)
         run: |
           python -m pip install --upgrade pip
-          pip install numpy scipy pytest
+          pip install numpy scipy scikit-learn pytest
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
       - name: Run smoke tests
@@ -33,3 +33,6 @@ jobs:
 
       - name: Verify PR3 artifacts (model-free)
         run: python scripts/reproduce_pr3.py
+
+      - name: Verify PR4 artifacts (model-free)
+        run: python scripts/reproduce_pr4.py

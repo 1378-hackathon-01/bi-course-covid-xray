@@ -1,0 +1,136 @@
+{
+  "protocol": {
+    "n_members_calib": 250,
+    "n_nonmembers_calib": 250,
+    "n_members_eval": 250,
+    "n_nonmembers_eval": 250,
+    "privacy_unit": "image-level (patient IDs отсутствуют в метаданных)",
+    "threshold_tuning": "balanced accuracy на калибровочной половине",
+    "ci_methods": "Attack Accuracy — Wilson; ROC-AUC — стратифицированный percentile+BCa bootstrap; TPR@FPR — стратифицированный bootstrap с пересчётом ROC; Balanced Accuracy — bootstrap; B=2000"
+  },
+  "attacks": [
+    {
+      "attack": "loss",
+      "tau": -3.222723674116423e-05,
+      "BA_calib": 0.55,
+      "ROC_AUC": 0.556136,
+      "AUC_low": 0.5060154,
+      "AUC_high": 0.6071618,
+      "AUC_bca_low": 0.5017229745546352,
+      "AUC_bca_high": 0.6043800669431377,
+      "AttackAcc": 0.546,
+      "AA_low": 0.502174287351395,
+      "AA_high": 0.5891242733261424,
+      "n_TP": 177,
+      "n_FN": 73,
+      "n_FP": 154,
+      "n_TN": 96,
+      "BA_eval": 0.546,
+      "BA_low": 0.506,
+      "BA_high": 0.588,
+      "TPR@FPR1%": 0.0,
+      "TPR1_low": 0.0,
+      "TPR1_high": 0.0,
+      "TPR@FPR0.1%": 0.0,
+      "TPR01_low": 0.0,
+      "TPR01_high": 0.0,
+      "mean_mem": -0.001419597421772778,
+      "mean_non": -0.06428263336420059
+    },
+    {
+      "attack": "confidence",
+      "tau": 0.9999677722454071,
+      "BA_calib": 0.55,
+      "ROC_AUC": 0.5559120000000001,
+      "AUC_low": 0.5058114,
+      "AUC_high": 0.6069874,
+      "AUC_bca_low": 0.5013890504966271,
+      "AUC_bca_high": 0.6042322609177235,
+      "AttackAcc": 0.546,
+      "AA_low": 0.502174287351395,
+      "AA_high": 0.5891242733261424,
+      "n_TP": 177,
+      "n_FN": 73,
+      "n_FP": 154,
+      "n_TN": 96,
+      "BA_eval": 0.546,
+      "BA_low": 0.506,
+      "BA_high": 0.588,
+      "TPR@FPR1%": 0.0,
+      "TPR1_low": 0.0,
+      "TPR1_high": 0.0,
+      "TPR@FPR0.1%": 0.0,
+      "TPR01_low": 0.0,
+      "TPR01_high": 0.0,
+      "mean_mem": 0.998606264591217,
+      "mean_non": 0.9879915714263916
+    },
+    {
+      "attack": "entropy",
+      "tau": -0.0003653501517837867,
+      "BA_calib": 0.55,
+      "ROC_AUC": 0.553624,
+      "AUC_low": 0.5007896,
+      "AUC_high": 0.6051227999999998,
+      "AUC_bca_low": 0.497586966905742,
+      "AUC_bca_high": 0.6020701840289447,
+      "AttackAcc": 0.546,
+      "AA_low": 0.502174287351395,
+      "AA_high": 0.5891242733261424,
+      "n_TP": 177,
+      "n_FN": 73,
+      "n_FP": 154,
+      "n_TN": 96,
+      "BA_eval": 0.546,
+      "BA_low": 0.506,
+      "BA_high": 0.588,
+      "TPR@FPR1%": 0.004,
+      "TPR1_low": 0.0,
+      "TPR1_high": 0.044,
+      "TPR@FPR0.1%": 0.004,
+      "TPR01_low": 0.0,
+      "TPR01_high": 0.016,
+      "mean_mem": -0.0066844262182712555,
+      "mean_non": -0.027767730876803398
+    }
+  ],
+  "primary_attack_accuracy_loss": {
+    "value": 0.546,
+    "ci95_wilson": [
+      0.502174287351395,
+      0.5891242733261424
+    ],
+    "confusion": {
+      "TP": 177,
+      "FN": 73,
+      "FP": 154,
+      "TN": 96
+    },
+    "balanced_accuracy_secondary": 0.546,
+    "balanced_accuracy_bootstrap_ci": [
+      0.506,
+      0.588
+    ]
+  },
+  "generalization_gap": {
+    "acc_members_eval": 1.0,
+    "acc_members_ci": [
+      0.9848667005045553,
+      0.9999999999999998
+    ],
+    "acc_nonmembers_eval": 0.972,
+    "acc_nonmembers_ci": [
+      0.9433422238771394,
+      0.9863719413991607
+    ],
+    "gap": 0.028000000000000025
+  },
+  "mean_loss": {
+    "members": 0.001419597421772778,
+    "nonmembers": 0.06428263336420059
+  },
+  "mean_conf": {
+    "members": 0.998606264591217,
+    "nonmembers": 0.9879915714263916
+  }
+}

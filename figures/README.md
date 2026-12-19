@@ -38,6 +38,15 @@ The PR2 report (`reports/БИИ_PR2.pdf`) embeds both figures: the corruption ex
 
 The PR3 report (`reports/БИИ_PR3.pdf`) embeds both figures.
 
+## `pr4/`
+
+| File | Description |
+|---|---|
+| `pr4_mia_attack.png` | Two panels: distribution of the primary score `−loss` for members (n = 250) and non-members (n = 250), with the selected threshold τ\*; and the ROC curve of the loss attack on the independent attack-test half with the chance diagonal. Embedded as Рис. 1 in §8 of the PR4 report. |
+
+The PR4 report (`reports/БИИ_PR4.pdf`) embeds the figure. The FPR/TPR points behind the
+ROC panel are stored in `results/pr4/pr4_roc_curve.csv`.
+
 ## Known gap
 
 The MMD null distribution and the C2ST ROC curve are computed inside the notebook and are

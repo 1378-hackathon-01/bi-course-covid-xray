@@ -1,6 +1,6 @@
 # Final consolidated report (TODO)
 
-**Status: not started.** Will be produced after PR4.
+**Status: not started.** PR1–PR4 are complete; this report consolidates them.
 
 ## Planned scope (methodology §6)
 
